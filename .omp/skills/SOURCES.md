@@ -1,7 +1,8 @@
 # Vendored skills
 
 Project-scoped omp skills, discovered from `.omp/skills/<name>/SKILL.md`.
-Copied verbatim from upstream at the pinned commit; each directory keeps its upstream `LICENSE`.
+Skill content (`SKILL.md`, `references/`) is copied unmodified from upstream at the pinned commit.
+For GitHub-sourced skills, the upstream repository's root `LICENSE` was added to each skill directory.
 To update, re-copy the directory from the upstream path and bump the commit here.
 
 | Skill | Source | Commit | License |
