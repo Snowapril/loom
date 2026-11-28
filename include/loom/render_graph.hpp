@@ -84,10 +84,10 @@ class PassBuilder {
  private:
   friend class RenderGraph;
   PassBuilder(RenderGraph& graph, std::uint32_t pass) noexcept
-      : graph_(&graph), pass_(pass) {}
+      : _graph(&graph), _pass(pass) {}
 
-  RenderGraph* graph_;
-  std::uint32_t pass_;
+  RenderGraph* _graph;
+  std::uint32_t _pass;
 };
 
 /// A frame's render graph. Build, Compile(), Execute(), then Reset() or
@@ -121,15 +121,15 @@ class RenderGraph {
   void Reset();
 
   [[nodiscard]] std::span<const PassHandle> ExecutionOrder() const noexcept {
-    return order_;
+    return _order;
   }
   [[nodiscard]] const ResourceInfo& Resource(ResourceHandle handle) const;
   [[nodiscard]] const std::string& PassName(PassHandle handle) const;
   [[nodiscard]] std::size_t PassCount() const noexcept {
-    return passes_.size();
+    return _passes.size();
   }
   [[nodiscard]] std::size_t ResourceCount() const noexcept {
-    return resources_.size();
+    return _resources.size();
   }
 
  private:
@@ -146,11 +146,11 @@ class RenderGraph {
                              bool imported);
   void CheckResource(ResourceHandle handle) const;
 
-  std::vector<Pass> passes_;
-  std::vector<ResourceInfo> resources_;
-  std::vector<std::uint32_t> outputs_;
-  std::vector<PassHandle> order_;
-  bool compiled_ = false;
+  std::vector<Pass> _passes;
+  std::vector<ResourceInfo> _resources;
+  std::vector<std::uint32_t> _outputs;
+  std::vector<PassHandle> _order;
+  bool _compiled = false;
 };
 
 }  // namespace loom

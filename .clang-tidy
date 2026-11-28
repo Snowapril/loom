@@ -22,6 +22,7 @@ WarningsAsErrors: '*'
 HeaderFilterRegex: '.*/include/loom/.*'
 FormatStyle: file
 # Google C++ naming: https://google.github.io/styleguide/cppguide.html#Naming
+# Deviation: private/protected data members use a leading underscore (_compiled), not trailing.
 CheckOptions:
   readability-identifier-naming.NamespaceCase: lower_case
   readability-identifier-naming.ClassCase: CamelCase
@@ -38,9 +39,9 @@ CheckOptions:
   readability-identifier-naming.ParameterCase: lower_case
   readability-identifier-naming.PublicMemberCase: lower_case
   readability-identifier-naming.PrivateMemberCase: lower_case
-  readability-identifier-naming.PrivateMemberSuffix: _
+  readability-identifier-naming.PrivateMemberPrefix: _
   readability-identifier-naming.ProtectedMemberCase: lower_case
-  readability-identifier-naming.ProtectedMemberSuffix: _
+  readability-identifier-naming.ProtectedMemberPrefix: _
   readability-identifier-naming.ConstexprVariableCase: CamelCase
   readability-identifier-naming.ConstexprVariablePrefix: k
   readability-identifier-naming.GlobalConstantCase: CamelCase

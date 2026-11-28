@@ -7,36 +7,36 @@ namespace loom {
 
 ResourceHandle PassBuilder::CreateTexture(std::string name,
                                           const TextureDesc& desc) {
-  return Write(graph_->AddResource(std::move(name), desc, false));
+  return Write(_graph->AddResource(std::move(name), desc, false));
 }
 
 ResourceHandle PassBuilder::CreateBuffer(std::string name,
                                          const BufferDesc& desc) {
-  return Write(graph_->AddResource(std::move(name), desc, false));
+  return Write(_graph->AddResource(std::move(name), desc, false));
 }
 
 ResourceHandle PassBuilder::Read(ResourceHandle resource) {
-  graph_->CheckResource(resource);
-  graph_->passes_.at(pass_).reads.push_back(resource.index);
+  _graph->CheckResource(resource);
+  _graph->_passes.at(_pass).reads.push_back(resource.index);
   return resource;
 }
 
 ResourceHandle PassBuilder::Write(ResourceHandle resource) {
-  graph_->CheckResource(resource);
-  graph_->passes_.at(pass_).writes.push_back(resource.index);
+  _graph->CheckResource(resource);
+  _graph->_passes.at(_pass).writes.push_back(resource.index);
   return resource;
 }
 
 PassHandle RenderGraph::AddPass(std::string name, const SetupFn& setup,
                                 ExecuteFn execute) {
-  const auto index = static_cast<std::uint32_t>(passes_.size());
-  passes_.push_back(Pass{
+  const auto index = static_cast<std::uint32_t>(_passes.size());
+  _passes.push_back(Pass{
       .name = std::move(name),
       .execute = std::move(execute),
       .reads = {},
       .writes = {},
   });
-  compiled_ = false;
+  _compiled = false;
   if (setup) {
     PassBuilder builder(*this, index);
     setup(builder);
@@ -51,24 +51,24 @@ ResourceHandle RenderGraph::ImportResource(std::string name,
 
 void RenderGraph::MarkOutput(ResourceHandle resource) {
   CheckResource(resource);
-  outputs_.push_back(resource.index);
-  compiled_ = false;
+  _outputs.push_back(resource.index);
+  _compiled = false;
 }
 
 void RenderGraph::Compile() {
-  order_.clear();
-  std::vector<bool> alive(passes_.size(), outputs_.empty());
+  _order.clear();
+  std::vector<bool> alive(_passes.size(), _outputs.empty());
 
-  if (!outputs_.empty()) {
+  if (!_outputs.empty()) {
     // Reverse sweep: a pass is alive if it writes a resource still needed
     // downstream. A full overwrite satisfies the need; reads re-add it.
-    std::vector<bool> needed(resources_.size(), false);
-    for (auto const r : outputs_) {
+    std::vector<bool> needed(_resources.size(), false);
+    for (auto const r : _outputs) {
       needed.at(r) = true;
     }
 
-    for (std::size_t i = passes_.size(); i-- > 0;) {
-      const Pass& pass = passes_.at(i);
+    for (std::size_t i = _passes.size(); i-- > 0;) {
+      const Pass& pass = _passes.at(i);
       const bool contributes = std::ranges::any_of(
           pass.writes, [&](std::uint32_t r) { return needed.at(r); });
       if (!contributes) {
@@ -84,20 +84,20 @@ void RenderGraph::Compile() {
     }
   }
 
-  for (std::size_t i = 0; i < passes_.size(); ++i) {
+  for (std::size_t i = 0; i < _passes.size(); ++i) {
     if (alive.at(i)) {
-      order_.push_back(PassHandle{static_cast<std::uint32_t>(i)});
+      _order.push_back(PassHandle{static_cast<std::uint32_t>(i)});
     }
   }
-  compiled_ = true;
+  _compiled = true;
 }
 
 void RenderGraph::Execute() const {
-  if (!compiled_) {
+  if (!_compiled) {
     throw std::logic_error("loom::RenderGraph::Execute called before Compile");
   }
-  for (PassHandle const handle : order_) {
-    const Pass& pass = passes_.at(handle.index);
+  for (PassHandle const handle : _order) {
+    const Pass& pass = _passes.at(handle.index);
     if (pass.execute) {
       pass.execute();
     }
@@ -105,35 +105,35 @@ void RenderGraph::Execute() const {
 }
 
 void RenderGraph::Reset() {
-  passes_.clear();
-  resources_.clear();
-  outputs_.clear();
-  order_.clear();
-  compiled_ = false;
+  _passes.clear();
+  _resources.clear();
+  _outputs.clear();
+  _order.clear();
+  _compiled = false;
 }
 
 const ResourceInfo& RenderGraph::Resource(ResourceHandle handle) const {
-  return resources_.at(handle.index);
+  return _resources.at(handle.index);
 }
 
 const std::string& RenderGraph::PassName(PassHandle handle) const {
-  return passes_.at(handle.index).name;
+  return _passes.at(handle.index).name;
 }
 
 ResourceHandle RenderGraph::AddResource(std::string name, ResourceDesc desc,
                                         bool imported) {
-  const auto index = static_cast<std::uint32_t>(resources_.size());
-  resources_.push_back(ResourceInfo{
+  const auto index = static_cast<std::uint32_t>(_resources.size());
+  _resources.push_back(ResourceInfo{
       .name = std::move(name),
       .desc = desc,
       .imported = imported,
   });
-  compiled_ = false;
+  _compiled = false;
   return ResourceHandle{index};
 }
 
 void RenderGraph::CheckResource(ResourceHandle handle) const {
-  if (handle.index >= resources_.size()) {
+  if (handle.index >= _resources.size()) {
     throw std::out_of_range("loom: invalid resource handle");
   }
 }
