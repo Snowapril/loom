@@ -15,6 +15,7 @@ option(LOOM_INSTALL        "Generate install/export rules" ${PROJECT_IS_TOP_LEVE
 
 include(GNUInstallDirs)
 include(LoomWarnings)
+include(LoomTooling)
 
 # ---- Core library (zero third-party dependencies) ---------------------------
 add_library(loom
@@ -30,6 +31,7 @@ set_target_properties(loom PROPERTIES
     SOVERSION ${PROJECT_VERSION_MAJOR}
     CXX_EXTENSIONS OFF)
 loom_set_warnings(loom)
+loom_enable_clang_tidy(loom)
 
 # ---- Optional parts (third-party deps are fetched only here) ----------------
 if(LOOM_BUILD_TESTS OR LOOM_BUILD_DOCS)

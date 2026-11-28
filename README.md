@@ -20,6 +20,23 @@ Third-party dependencies (tests/docs only) are fetched by
 in `.cpm-cache/` by the presets. To use preinstalled packages instead, configure
 with `-DCPM_USE_LOCAL_PACKAGES=ON`.
 
+## Format & lint
+
+Style is [Google C++](https://google.github.io/styleguide/cppguide.html) via
+`.clang-format`; lint rules live in `.clang-tidy`. Tool versions are pinned in
+`tools/requirements-lint.txt` because clang-format output changes between releases.
+
+```sh
+uv tool install clang-format==23.1.5 && uv tool install clang-tidy==23.1.4   # or: pip install -r tools/requirements-lint.txt
+
+cmake --preset lint
+cmake --build --preset lint --target loom_format        # rewrite sources
+cmake --build --preset lint --target loom_format_check  # CI check, no changes
+cmake --build --preset lint                             # compile with clang-tidy (warnings are errors)
+```
+
+`.github/workflows/lint.yml` runs the check and clang-tidy on every push/PR.
+
 ## API docs
 
 Requires Doxygen (optionally Graphviz):

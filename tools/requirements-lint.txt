@@ -1,0 +1,5 @@
+# Pinned formatter/linter versions; clang-format output differs between releases.
+# Local: uv tool install clang-format==23.1.5 && uv tool install clang-tidy==23.1.4
+# or:    pip install -r tools/requirements-lint.txt
+clang-format==23.1.5
+clang-tidy==23.1.4
