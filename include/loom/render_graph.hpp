@@ -90,6 +90,9 @@ public:
 
     /// Registers a pass. @p setup runs immediately; @p execute runs in execute().
     /// Passes are ordered by registration: a read depends on the latest prior write.
+    /// This cannot invert dependencies: setup runs immediately and transient handles
+    /// only come from a producer's createTexture/createBuffer, so every consumer is
+    /// necessarily registered after its producer.
     PassHandle addPass(std::string name, const SetupFn& setup, ExecuteFn execute);
 
     /// Registers an externally owned resource (e.g. swapchain backbuffer).
