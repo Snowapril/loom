@@ -7,8 +7,7 @@ CPMAddPackage(
     OPTIONS "DOCTEST_NO_INSTALL ON")
 
 add_executable(loom_tests
-    main.cpp
-    render_graph_tests.cpp)
+    main.cpp)
 target_link_libraries(loom_tests PRIVATE loom::loom doctest::doctest)
 loom_set_warnings(loom_tests)
 loom_enable_clang_tidy(loom_tests)

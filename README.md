@@ -1,8 +1,25 @@
 # loom
 
-A graphics-API-agnostic render graph for C++20. loom handles pass/resource
-declaration, culling and ordering; your renderer (Vulkan, D3D12, Metal, WebGPU,
-OpenGL, ...) maps virtual resources to real objects and records commands.
+A graphics-API-agnostic render graph for C++20. loom plans a frame and hands
+the plan back to your renderer (Vulkan, D3D12, Metal, WebGPU, OpenGL, ...),
+which records commands and owns every API object.
+
+Planned features (design phase; nothing is implemented yet):
+
+- **Pass management**: passes are a name plus user callbacks, executed in plan
+  order.
+- **Dependency analysis** from each pass's resource reads and writes.
+- **Dead pass elimination** of passes that don't contribute to the outputs.
+- **Pass reordering** for performance or memory footprint, guided by hints.
+- **Pass merging**: loom decides which passes merge; the host realizes it.
+- **TBDR awareness** so hosts can use memoryless targets and tile shaders.
+- **Transient lifetimes and aliasing**: loom assigns aliasing slots; the
+  host allocates memory.
+- **Async compute**: graphics/compute queue assignment plus cross-queue sync
+  points.
+
+Every optimization can be toggled on its own, and the compiled plan is a plain
+data structure you can inspect and test without a GPU.
 
 The core library has **zero third-party dependencies**.
 
@@ -12,7 +29,6 @@ The core library has **zero third-party dependencies**.
 cmake --preset debug
 cmake --build --preset debug
 ctest --preset debug
-./build/debug/examples/loom_example_minimal
 ```
 
 Third-party dependencies (tests/docs only) are fetched by
@@ -60,6 +76,4 @@ find_package(loom 0.1 REQUIRED)
 target_link_libraries(my_renderer PRIVATE loom::loom)
 ```
 
-Tests, examples and install rules are on only when loom is the top-level project.
-
-See [Architecture](docs/pages/architecture.md) for the frame lifecycle.
+Tests and install rules are on only when loom is the top-level project.

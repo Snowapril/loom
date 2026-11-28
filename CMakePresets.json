@@ -14,7 +14,7 @@
     },
     { "name": "debug",   "inherits": "base", "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug",   "LOOM_WARNINGS_AS_ERRORS": "ON" } },
     { "name": "release", "inherits": "base", "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" } },
-    { "name": "docs",    "inherits": "base", "cacheVariables": { "LOOM_BUILD_DOCS": "ON", "LOOM_BUILD_TESTS": "OFF", "LOOM_BUILD_EXAMPLES": "OFF" } },
+    { "name": "docs",    "inherits": "base", "cacheVariables": { "LOOM_BUILD_DOCS": "ON", "LOOM_BUILD_TESTS": "OFF" } },
     { "name": "lint",    "inherits": "base", "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug",   "LOOM_WARNINGS_AS_ERRORS": "ON", "LOOM_ENABLE_CLANG_TIDY": "ON" } }
   ],
   "buildPresets": [
