@@ -1,0 +1,9 @@
+/build/
+/.cpm-cache/
+/out/
+.cache/
+.vscode/
+.idea/
+*.swp
+.DS_Store
+CMakeUserPresets.json
