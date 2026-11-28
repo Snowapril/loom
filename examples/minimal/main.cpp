@@ -11,37 +11,37 @@ namespace {
 
 void Run() {
   loom::RenderGraph graph;
-  auto backbuffer =
-      graph.importResource("backbuffer", loom::TextureDesc{1280, 720});
+  auto backbuffer = graph.ImportResource(
+      "backbuffer", loom::TextureDesc{.width = 1280, .height = 720});
   loom::ResourceHandle depth;
 
-  graph.addPass(
+  graph.AddPass(
       "depth_prepass",
       [&](loom::PassBuilder& b) {
-        depth = b.createTexture("depth", {1280, 720});
+        depth = b.CreateTexture("depth", {.width = 1280, .height = 720});
       },
       [] { std::puts("  record depth prepass"); });
 
-  graph.addPass(
+  graph.AddPass(
       "unused_debug",
-      [&](loom::PassBuilder& b) { b.createBuffer("debug_lines", {4096}); },
+      [&](loom::PassBuilder& b) { b.CreateBuffer("debug_lines", {4096}); },
       [] { std::puts("  record debug (should be culled)"); });
 
-  graph.addPass(
+  graph.AddPass(
       "forward",
       [&](loom::PassBuilder& b) {
-        b.read(depth);
-        b.write(backbuffer);
+        b.Read(depth);
+        b.Write(backbuffer);
       },
       [] { std::puts("  record forward"); });
 
-  graph.markOutput(backbuffer);
-  graph.compile();
+  graph.MarkOutput(backbuffer);
+  graph.Compile();
 
   std::cout << "loom " << loom::kVersionMajor << '.' << loom::kVersionMinor
-            << '.' << loom::kVersionPatch << ": " << graph.passCount()
-            << " passes, " << graph.executionOrder().size() << " executed\n";
-  graph.execute();
+            << '.' << loom::kVersionPatch << ": " << graph.PassCount()
+            << " passes, " << graph.ExecutionOrder().size() << " executed\n";
+  graph.Execute();
 }
 
 }  // namespace

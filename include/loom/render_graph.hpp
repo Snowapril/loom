@@ -1,4 +1,5 @@
-#pragma once
+#ifndef LOOM_RENDER_GRAPH_HPP_
+#define LOOM_RENDER_GRAPH_HPP_
 
 /// @file render_graph.hpp
 /// @brief Backend-agnostic render graph: passes declare resource reads/writes,
@@ -22,7 +23,7 @@ struct ResourceHandle {
   static constexpr std::uint32_t kInvalid = ~0U;
   std::uint32_t index = kInvalid;
 
-  [[nodiscard]] constexpr bool valid() const noexcept {
+  [[nodiscard]] constexpr bool Valid() const noexcept {
     return index != kInvalid;
   }
   friend constexpr bool operator==(ResourceHandle,
@@ -34,7 +35,7 @@ struct PassHandle {
   static constexpr std::uint32_t kInvalid = ~0U;
   std::uint32_t index = kInvalid;
 
-  [[nodiscard]] constexpr bool valid() const noexcept {
+  [[nodiscard]] constexpr bool Valid() const noexcept {
     return index != kInvalid;
   }
   friend constexpr bool operator==(PassHandle, PassHandle) noexcept = default;
@@ -46,8 +47,8 @@ struct TextureDesc {
   std::uint32_t width = 1;
   std::uint32_t height = 1;
   std::uint32_t depth = 1;
-  std::uint32_t mipLevels = 1;
-  std::uint32_t arrayLayers = 1;
+  std::uint32_t mip_levels = 1;
+  std::uint32_t array_layers = 1;
   std::uint32_t format = 0;
 };
 
@@ -72,61 +73,62 @@ class RenderGraph;
 class PassBuilder {
  public:
   /// Creates a transient texture written by this pass.
-  ResourceHandle createTexture(std::string name, const TextureDesc& desc);
+  ResourceHandle CreateTexture(std::string name, const TextureDesc& desc);
   /// Creates a transient buffer written by this pass.
-  ResourceHandle createBuffer(std::string name, const BufferDesc& desc);
+  ResourceHandle CreateBuffer(std::string name, const BufferDesc& desc);
   /// Declares that this pass reads @p resource.
-  ResourceHandle read(ResourceHandle resource);
+  ResourceHandle Read(ResourceHandle resource);
   /// Declares that this pass writes @p resource.
-  ResourceHandle write(ResourceHandle resource);
+  ResourceHandle Write(ResourceHandle resource);
 
  private:
   friend class RenderGraph;
   PassBuilder(RenderGraph& graph, std::uint32_t pass) noexcept
-      : graph_(graph), pass_(pass) {}
+      : graph_(&graph), pass_(pass) {}
 
-  RenderGraph& graph_;
+  RenderGraph* graph_;
   std::uint32_t pass_;
 };
 
-/// A frame's render graph. Build, compile, execute, then reset() or discard.
+/// A frame's render graph. Build, Compile(), Execute(), then Reset() or
+/// discard.
 class RenderGraph {
  public:
   using SetupFn = std::function<void(PassBuilder&)>;
   using ExecuteFn = std::function<void()>;
 
-  /// Registers a pass. @p setup runs immediately; @p execute runs in execute().
+  /// Registers a pass. @p setup runs immediately; @p execute runs in Execute().
   /// Passes are ordered by registration: a read depends on the latest prior
   /// write. This cannot invert dependencies: setup runs immediately and
-  /// transient handles only come from a producer's createTexture/createBuffer,
+  /// transient handles only come from a producer's CreateTexture/CreateBuffer,
   /// so every consumer is necessarily registered after its producer.
-  PassHandle addPass(std::string name, const SetupFn& setup, ExecuteFn execute);
+  PassHandle AddPass(std::string name, const SetupFn& setup, ExecuteFn execute);
 
   /// Registers an externally owned resource (e.g. swapchain backbuffer).
-  ResourceHandle importResource(std::string name, ResourceDesc desc);
+  ResourceHandle ImportResource(std::string name, ResourceDesc desc);
 
   /// Marks a resource as a graph output; passes not contributing to any
   /// output are culled. If no output is marked, nothing is culled.
-  void markOutput(ResourceHandle resource);
+  void MarkOutput(ResourceHandle resource);
 
   /// Culls unused passes and computes the execution order.
-  void compile();
+  void Compile();
 
-  /// Runs execute callbacks of surviving passes in order. Requires compile().
-  void execute() const;
+  /// Runs execute callbacks of surviving passes in order. Requires Compile().
+  void Execute() const;
 
   /// Clears all passes and resources for reuse next frame.
-  void reset();
+  void Reset();
 
-  [[nodiscard]] std::span<const PassHandle> executionOrder() const noexcept {
+  [[nodiscard]] std::span<const PassHandle> ExecutionOrder() const noexcept {
     return order_;
   }
-  [[nodiscard]] const ResourceInfo& resource(ResourceHandle handle) const;
-  [[nodiscard]] const std::string& passName(PassHandle handle) const;
-  [[nodiscard]] std::size_t passCount() const noexcept {
+  [[nodiscard]] const ResourceInfo& Resource(ResourceHandle handle) const;
+  [[nodiscard]] const std::string& PassName(PassHandle handle) const;
+  [[nodiscard]] std::size_t PassCount() const noexcept {
     return passes_.size();
   }
-  [[nodiscard]] std::size_t resourceCount() const noexcept {
+  [[nodiscard]] std::size_t ResourceCount() const noexcept {
     return resources_.size();
   }
 
@@ -140,9 +142,9 @@ class RenderGraph {
     std::vector<std::uint32_t> writes;
   };
 
-  ResourceHandle addResource(std::string name, ResourceDesc desc,
+  ResourceHandle AddResource(std::string name, ResourceDesc desc,
                              bool imported);
-  void checkResource(ResourceHandle handle) const;
+  void CheckResource(ResourceHandle handle) const;
 
   std::vector<Pass> passes_;
   std::vector<ResourceInfo> resources_;
@@ -152,3 +154,5 @@ class RenderGraph {
 };
 
 }  // namespace loom
+
+#endif  // LOOM_RENDER_GRAPH_HPP_
