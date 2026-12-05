@@ -6,15 +6,15 @@ which records commands and owns every API object.
 
 Planned features (design phase; nothing is implemented yet):
 
-- **Pass management**: passes are a name plus user callbacks, executed in plan
+- **Pass management**: passes are a name, a resource access list, and an execute callback, executed in plan
   order.
 - **Dependency analysis** from each pass's resource reads and writes.
 - **Dead pass elimination** of passes that don't contribute to the outputs.
 - **Pass reordering** for performance or memory footprint, guided by hints.
-- **Pass merging**: loom decides which passes merge; the host realizes it.
+- **Pass merging**: loom decides which hinted passes merge; the host realizes it.
 - **TBDR awareness** so hosts can use memoryless targets and tile shaders.
-- **Transient lifetimes and aliasing**: loom assigns aliasing slots; the
-  host allocates memory.
+- **Transient lifetimes**: loom reports each resource's lifetime; the host
+  decides aliasing and allocates memory.
 - **Async compute**: graphics/compute queue assignment plus cross-queue sync
   points.
 
